@@ -1,0 +1,8 @@
+{
+  "name": "daily-quote-calendar",
+  "version": "1.0.0",
+  "description": "每日一言 · 撕历见言",
+  "main": "main.js",
+  "author": "WorkBuddy",
+  "license": "MIT"
+}

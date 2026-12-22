@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 打包产物（180MB exe，不入库）
+dist/
+
+# 截图（测试产生的临时截图）
+screenshots/
+
+# WorkBuddy 内部数据
+.workbuddy/
+
+# 临时调试脚本
+v.mjs
+check.mjs
+shrink.cjs
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# 设计源文件（二进制）
+*.miora

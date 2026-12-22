@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="glass" data-tone="auto" data-view="full" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>每日一言 · 撕历见言</title>
+<meta name="description" content="撕开一日，得一句话。公历农历、干支生肖、宜忌冲煞、节气星座与实时天气，化作一句有出处的名言。">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="city-scene on" id="cityScene" aria-hidden="true"></div>
+<div class="sky" id="sky" aria-hidden="true">
+  <div class="sky-clouds"><i></i><i></i><i></i></div>
+  <div class="sky-fog"></div>
+  <div class="sky-particles" id="skyParticles"></div>
+  <div class="sky-flash" id="skyFlash"></div>
+</div>
+<div class="ambient" aria-hidden="true">
+  <span class="amb-wash"></span>
+  <span class="dial dial-outer"></span><span class="dial dial-inner"></span>
+  <span class="orb orb-a"></span><span class="orb orb-b"></span>
+  <span class="orb orb-c"></span><span class="orb orb-d"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="site-head">
+  <div class="brand" aria-label="每日一言，撕历见言">
+    <span class="brand-mark" aria-hidden="true">言</span>
+    <span class="brand-text">每日一言<span class="brand-sub" data-i18n="brandSub">撕历见言</span></span>
+  </div>
+  <nav class="head-actions" aria-label="页面操作">
+    <button class="icon-btn" id="langBtn" type="button" aria-label="切换语言" title="语言"><span class="lang-glyph" id="langGlyph">中</span></button>
+    <button class="icon-btn" id="toneBtn" type="button" aria-label="切换深浅：跟随时间" title="深浅"><span class="tone-glyph" aria-hidden="true"></span></button>
+    <button class="icon-btn" id="themePanelBtn" type="button" aria-label="选择主题" title="主题" aria-expanded="false"><span class="theme-glyph" aria-hidden="true"></span></button>
+    <button class="icon-btn cal-trigger" id="calTrigger" type="button" aria-expanded="false" aria-controls="calDrawer" aria-label="打开日历" title="日历">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/></svg>
+    </button>
+    <button class="icon-btn world-trigger" id="worldTrigger" type="button" aria-expanded="false" aria-controls="worldDrawer" aria-label="打开历史上的今天与世界节日" title="历史上的今天 · 世界节日">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.6 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.6-3.8-9S9.5 5.4 12 3z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="weather-strip" id="weatherStrip" aria-label="实时天气">
+    <div class="weather-now">
+      <span class="weather-icon" id="weatherIcon" aria-hidden="true">☂</span>
+      <button class="weather-place" id="placeBtn" type="button" title="点击在世界地图上选择地点" aria-label="选择地点"><span id="weatherPlace">新加坡</span> <span class="place-caret" aria-hidden="true">▾</span></button>
+      <span class="weather-temp" id="weatherTemp">28.3°</span>
+      <button class="unit-btn" id="unitBtn" type="button" aria-label="切换摄氏华氏" title="摄氏/华氏">°C</button>
+    </div>
+    <div class="weather-detail" id="weatherDetail">
+      <span><b data-i18n="feels">体感</b> <i id="wFeels">33.1°</i></span>
+      <span><b data-i18n="humidity">湿度</b> <i id="wHum">81%</i></span>
+      <span><b data-i18n="ground">地表</b> <i id="wGround">31.9°</i></span>
+      <span><b>AQI</b> <i id="wAqi">51</i></span>
+      <span><b data-i18n="elevation">海拔</b> <i id="wElev">15m</i></span>
+      <span><b data-i18n="wind">风</b> <i id="wWind">9.1km/h</i></span>
+      <span><b data-i18n="direction">风向</b> <i id="wDir">东北</i></span>
+      <span><b>GPS</b> <i id="wGps">1.30,103.86</i></span>
+    </div>
+    <span class="weather-stamp" id="weatherStamp" title="数据来源">实时</span>
+  </section>
+
+  <!-- 7 日预报 + 温度统计图 -->
+  <section class="forecast" id="forecast" aria-label="未来七日天气预报">
+    <div class="fc-head"><h2 data-i18n="forecast">未来七日</h2><span data-i18n="chartLabel">最高 / 最低气温 · °C</span></div>
+    <div class="fc-subhead"><span data-i18n="hourly">逐小时</span></div>
+    <div class="fc-hourly" id="fcHourly" role="list" aria-label="未来24小时天气预报"></div>
+    <div class="fc-chart" id="fcChart" role="img" aria-label="七日气温折线图"></div>
+    <div class="fc-days" id="fcDays">
+      <div class="fc-day"><span class="fc-d">12/16</span><span class="fc-i">☂</span><span class="fc-t">31° / 26°</span><span class="fc-r">雨 100%</span></div>
+      <div class="fc-day"><span class="fc-d">12/17</span><span class="fc-i">☂</span><span class="fc-t">28° / 24°</span><span class="fc-r">雨 100%</span></div>
+      <div class="fc-day"><span class="fc-d">12/18</span><span class="fc-i">☂</span><span class="fc-t">30° / 24°</span><span class="fc-r">雨 98%</span></div>
+      <div class="fc-day"><span class="fc-d">12/19</span><span class="fc-i">☂</span><span class="fc-t">29° / 24°</span><span class="fc-r">雨 100%</span></div>
+      <div class="fc-day"><span class="fc-d">12/20</span><span class="fc-i">☂</span><span class="fc-t">29° / 24°</span><span class="fc-r">雨 98%</span></div>
+      <div class="fc-day"><span class="fc-d">12/21</span><span class="fc-i">☂</span><span class="fc-t">30° / 24°</span><span class="fc-r">雨 84%</span></div>
+      <div class="fc-day"><span class="fc-d">12/22</span><span class="fc-i">☂</span><span class="fc-t">30° / 24°</span><span class="fc-r">雨 96%</span></div>
+    </div>
+  </section>
+
+  <section class="hero" aria-labelledby="heroClaim">
+    <p class="hero-eyebrow" id="heroEyebrow">二〇二六年十二月十六日 · 星期三</p>
+    <h1 class="hero-claim" id="heroClaim"><span data-i18n="claimA">撕开一日，</span><em data-i18n="claimB">得一句话。</em></h1>
+
+    <div class="ritual" id="ritual">
+      <div class="tear-card" id="tearCard" data-squircle>
+        <div class="tear-front" id="tearFront">
+          <div class="card-topline"><span class="card-dayname" id="cardDayname">WEDNESDAY</span><span class="card-year" id="cardYear">2026</span></div>
+          <div class="card-date" id="cardDate">16</div>
+          <div class="card-month" id="cardMonth">十二月 · DEC</div>
+          <div class="card-rule" aria-hidden="true"></div>
+          <div class="card-lunar" id="cardLunar">冬月初八 · 丙午马年</div>
+          <div class="card-ganzhi" id="cardGanzhi">庚子月 · 甲子日</div>
+          <div class="card-astro" id="cardAstro">射手座 · Sagittarius</div>
+          <div class="tear-handle" id="tearHandle" role="button" tabindex="0" aria-label="按住并拖动撕开历签，显现今日名言；也可按回车直接撕开">
+            <span class="tear-tab" aria-hidden="true"></span><span class="tear-word" data-i18n="tear">撕</span>
+          </div>
+          <div class="tear-hint" id="tearHint" data-i18n="tearHint">按住「撕」向下拖动</div>
+        </div>
+        <div class="tear-flap" id="tearFlap" aria-hidden="true"><span class="flap-date" id="flapDate">16</span></div>
+      </div>
+
+      <div class="reveal" id="reveal" data-squircle aria-live="polite">
+        <figure class="quote-figure">
+          <blockquote class="quote" id="quoteText">君子不器。</blockquote>
+          <figcaption class="quote-source" id="quoteSource">——《论语·为政》</figcaption>
+        </figure>
+        <p class="suitable" id="suitableLine"><span data-i18n="suitable">今日适合</span>：静心、自省、读书</p>
+        <div class="omentum" id="omentum">
+          <div class="stamp stamp-yi" id="stampYi"><span class="stamp-label" data-i18n="yi">宜</span><span class="stamp-body" id="yiText">交易 进人口 祭祀 沐浴 捕捉 入殓</span></div>
+          <div class="stamp stamp-ji" id="stampJi"><span class="stamp-label" data-i18n="ji">忌</span><span class="stamp-body" id="jiText">斋醮 入宅 修造 动土</span></div>
+          <div class="omen-line"><span id="chongText">冲戊午马 · 煞南</span><span class="omen-divider" aria-hidden="true"></span><span id="jieqiText">冬至 · 6日之后</span><span class="omen-divider" aria-hidden="true"></span><span id="astroText">射手座</span></div>
+        </div>
+        <div class="reveal-actions">
+          <button class="text-btn" id="againBtn" type="button" data-i18n="again">再撕一次</button>
+          <button class="text-btn primary" id="nextQuoteBtn" type="button" data-i18n="nextQuote">换一句 ↻</button>
+          <button class="text-btn" id="pickBtn" type="button"><span data-i18n="pick">另择一日</span> <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>黄历：<a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener">lunar-javascript</a>（MIT，1900–2100）；天气：<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>（CC-BY 4.0）；历史上的今天：<a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>（CC BY-SA 4.0）；世界节日：<a href="https://date.nager.at" target="_blank" rel="noopener">Nager.Date</a>（公开数据）。名言均标注真实出处。</p>
+</footer>
+
+<!-- 主题功能栏 -->
+<aside class="theme-drawer" id="themeDrawer" aria-label="主题选择" aria-hidden="true" hidden>
+  <div class="cal-scrim" id="themeScrim"></div>
+  <div class="theme-panel" id="themePanel" data-squircle role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+    <div class="cal-head">
+      <div><p class="cal-kicker" data-i18n="themeKicker">外观</p><h2 class="cal-title" id="themeTitle" data-i18n="themeTitle">选择主题</h2></div>
+      <div class="cal-nav"><button class="icon-btn" id="themeClose" type="button" aria-label="关闭">×</button></div>
+    </div>
+    <p class="map-hint" data-i18n="themeHint">九种风格，点击即刻切换</p>
+    <div class="theme-grid" id="themeGrid"></div>
+  </div>
+</aside>
+
+<!-- 世界地图选点 -->
+<aside class="map-drawer" id="mapDrawer" aria-label="世界地图选点" aria-hidden="true" hidden>
+  <div class="cal-scrim" id="mapScrim"></div>
+  <div class="map-panel" id="mapPanel" data-squircle role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="cal-head">
+      <div><p class="cal-kicker" data-i18n="pickPlace">选择地点</p><h2 class="cal-title" id="mapTitle" data-i18n="worldMap">世界地图</h2></div>
+      <div class="cal-nav"><button class="icon-btn" id="mapZoomOut" type="button" aria-label="缩小地图" title="缩小">−</button><button class="icon-btn" id="mapZoomIn" type="button" aria-label="放大地图" title="放大">+</button><button class="icon-btn" id="mapZoomReset" type="button" aria-label="重置地图缩放" title="重置">⤢</button><button class="icon-btn" id="locateBtn" type="button" aria-label="定位到我的位置" title="我的位置"><span class="locate-glyph" aria-hidden="true"></span></button><button class="icon-btn" id="mapClose" type="button" aria-label="关闭地图">×</button></div>
+    </div>
+    <p class="map-hint"><span data-i18n="mapHint">点击地图任意位置，或选择城市</span> · <span data-i18n="mapZoomHint">滚轮缩放，拖动平移</span></p>
+    <div class="map-wrap" id="mapWrap"><svg id="worldMap" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界地图，可点击选择地点"><path id="worldLand"></path><g id="dayNightLayer" pointer-events="none"></g><line class="map-grid" x1="0" y1="120" x2="720" y2="120"/><line class="map-grid" x1="0" y1="240" x2="720" y2="240"/><line class="map-grid" x1="180" y1="0" x2="180" y2="360"/><line class="map-grid" x1="360" y1="0" x2="360" y2="360"/><line class="map-grid" x1="540" y1="0" x2="540" y2="360"/><circle class="map-marker" id="mapMarker" cx="410" cy="130" r="5"/></svg></div>
+    <div class="map-cities" id="mapCities"></div>
+    <div class="map-coord"><b data-i18n="selected">已选</b> <span id="mapCoord">25.27°N, 110.29°E</span> <button class="text-btn" id="mapConfirm" data-i18n="useThis">使用此地</button></div>
+  </div>
+</aside>
+
+<aside class="cal-drawer" id="calDrawer" aria-label="日历" aria-hidden="true" hidden>
+  <div class="cal-scrim" id="calScrim"></div>
+  <div class="cal-panel" id="calPanel" data-squircle role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <div class="cal-head">
+      <div><p class="cal-kicker" data-i18n="pickDay">择一日</p><h2 class="cal-title" id="calTitle">二〇二六年 十二月</h2></div>
+      <div class="cal-nav">
+        <button class="icon-btn" id="prevMonth" type="button" aria-label="上一个月">‹</button>
+        <button class="icon-btn" id="nextMonth" type="button" aria-label="下一个月">›</button>
+        <button class="icon-btn" id="calClose" type="button" aria-label="关闭日历">×</button>
+      </div>
+    </div>
+    <div class="cal-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="cal-grid" id="calGrid" role="grid" aria-label="日期选择"></div>
+    <div class="cal-foot"><button class="text-btn" id="todayBtn" type="button" data-i18n="today">回到今天</button><span id="calSelected">已选 12 月 16 日</span></div>
+  </div>
+</aside>
+
+<!-- 历史上的今天 · 世界节日 -->
+<aside class="cal-drawer world-drawer" id="worldDrawer" aria-label="历史上的今天与世界节日" aria-hidden="true" hidden>
+  <div class="cal-scrim" id="worldScrim"></div>
+  <div class="cal-panel world-panel" id="worldPanel" data-squircle role="dialog" aria-modal="true" aria-labelledby="worldTitle">
+    <div class="cal-head">
+      <div><p class="cal-kicker" data-i18n="worldKicker">今古 · 世界</p><h2 class="cal-title" id="worldTitle" data-i18n="worldTitle">历史上的今天 · 世界节日</h2></div>
+      <div class="cal-nav"><button class="icon-btn" id="worldClose" type="button" aria-label="关闭">×</button></div>
+    </div>
+
+    <div class="world-tabs" role="tablist" aria-label="内容类型">
+      <button class="world-tab active" id="tabHistory" type="button" role="tab" aria-selected="true" data-i18n="tabHistory">历史上的今天</button>
+      <button class="world-tab" id="tabHoliday" type="button" role="tab" aria-selected="false" data-i18n="tabHoliday">世界节日</button>
+    </div>
+
+    <div class="world-datebar">
+      <button class="text-btn" id="worldTodayBtn" type="button" data-i18n="today">回到今天</button>
+      <button class="text-btn" id="worldPickBtn" type="button" data-i18n="pick">另择一日 ↗</button>
+      <span class="world-date-label" id="worldDateLabel"></span>
+    </div>
+
+    <div class="world-body" id="worldBody" aria-live="polite"></div>
+    <div class="world-source" id="worldSource"></div>
+  </div>
+</aside>
+
+<script src="vendor/lunar.js" defer></script>
+<script src="world-path.js" defer></script>
+<script src="onthisday.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7a665"/>
+      <stop offset="0.5" stop-color="#e8563f"/>
+      <stop offset="1" stop-color="#c2326d"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f5eee3"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8decd"/>
+      <stop offset="1" stop-color="#d6c6ae"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.35" cy="0.18" r="0.95">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Apple 风格 squircle：方形圆角矩形，圆角约 22.5% -->
+  <rect x="40" y="40" width="944" height="944" rx="230" fill="url(#bg)"/>
+
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#sheen)"/>
+
+  <!-- ===== 撕页日历主体（整体居中，视觉重心均衡） ===== -->
+  <g>
+    <!-- 纸页 -->
+    <rect x="298" y="230" width="428" height="474" rx="30" fill="url(#paper)"/>
+
+    <!-- 顶部装订条 -->
+    <rect x="298" y="230" width="428" height="122" rx="30" fill="#efe6d5"/>
+    <rect x="298" y="336" width="428" height="16" fill="#efe6d5"/>
+
+    <!-- 装订环孔 -->
+    <circle cx="356" cy="284" r="21" fill="#e8563f"/>
+    <circle cx="668" cy="284" r="21" fill="#e8563f"/>
+
+    <!-- 右上撕开折角 -->
+    <path d="M 670 352
+             L 670 230
+             L 726 230
+             L 726 300
+             Q 726 352 670 352 Z" fill="url(#fold)"/>
+
+    <!-- 撕痕毛边 -->
+    <path d="M 700 352
+             L 690 392 L 703 432 L 692 472 L 705 512 L 694 552 L 704 592 L 693 632 L 700 672"
+          fill="none" stroke="#d6c6ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 朱砂印章「言」，向右微移平衡撕痕侧 -->
+    <g>
+      <rect x="412" y="462" width="196" height="196" rx="16" fill="#c2326d"/>
+      <text x="510" y="598" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="148" font-weight="600" fill="#ffffff">言</text>
+    </g>
+  </g>
+</svg>
